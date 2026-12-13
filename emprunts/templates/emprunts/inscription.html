@@ -1,0 +1,15 @@
+{% extends "emprunts/base.html" %}
+{% block title %}Inscription{% endblock %}
+{% block content %}
+<div class="card shadow-sm mx-auto" style="max-width: 520px;">
+  <div class="card-body">
+    <h1 class="h4 mb-3">Créer un compte étudiant</h1>
+    <form method="post">
+      {% csrf_token %}
+      {{ form }}
+      <button type="submit" class="btn btn-success w-100 mt-3">S'inscrire</button>
+    </form>
+    <p class="mt-3 mb-0 text-center">Déjà un compte ? <a href="{% url 'login' %}">Se connecter</a></p>
+  </div>
+</div>
+{% endblock %}

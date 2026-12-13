@@ -127,3 +127,12 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+from django.contrib.messages import constants as messages_constants
+
+MESSAGE_TAGS = {messages_constants.ERROR: "danger"}
+
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "liste_livres"
+LOGOUT_REDIRECT_URL = "liste_livres"

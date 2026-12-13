@@ -1,9 +1,10 @@
 from django.core.paginator import Paginator
 from django.db.models import Q
-from django.shortcuts import get_object_or_404, render
-
+from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib import messages
+from django.contrib.auth import login
 from .models import Livre
-
+from .forms import InscriptionForm
 
 def liste_livres(request):
     q = request.GET.get("q", "").strip()
@@ -19,3 +20,15 @@ def liste_livres(request):
 def detail_livre(request, pk):
     livre = get_object_or_404(Livre, pk=pk)
     return render(request, "emprunts/livre_detail.html", {"livre": livre})
+
+def inscription(request):
+    if request.method == "POST":
+        form = InscriptionForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, "Compte créé. Bienvenue !")
+            return redirect("liste_livres")
+    else:
+        form = InscriptionForm()
+    return render(request, "emprunts/inscription.html", {"form": form})
