@@ -7,6 +7,8 @@ from django.contrib.auth.decorators import login_required
 from .models import Livre, Emprunt
 from .forms import InscriptionForm, EmpruntForm, LivreForm
 from .permissions import admin_requis
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 def liste_livres(request):
     q = request.GET.get("q", "").strip()
@@ -107,3 +109,47 @@ def livre_supprimer(request, pk):
         messages.success(request, "Livre supprimé.")
         return redirect("liste_livres")
     return render(request, "emprunts/livre_confirmer_suppression.html", {"livre": livre})
+
+@admin_requis
+def emprunts_liste(request):
+    q = request.GET.get("q", "").strip()
+    statut = request.GET.get("statut", "")
+    emprunts = Emprunt.objects.select_related("livre", "etudiant").order_by("-date_retrait")
+    if q:
+        emprunts = emprunts.filter(
+            Q(livre__titre__icontains=q)
+            | Q(etudiant__nom__icontains=q)
+            | Q(etudiant__prenom__icontains=q)
+        )
+    if statut == "en_cours":
+        emprunts = emprunts.filter(date_retour_reelle__isnull=True)
+    elif statut == "en_retard":
+        emprunts = emprunts.filter(
+            date_retour_reelle__isnull=True,
+            date_retour_prevue__lt=timezone.localdate(),
+        )
+    elif statut == "rendus":
+        emprunts = emprunts.filter(date_retour_reelle__isnull=False)
+
+    params = request.GET.copy()
+    params.pop("page", None)
+    page_obj = Paginator(emprunts, 10).get_page(request.GET.get("page"))
+    return render(request, "emprunts/emprunts_liste.html", {
+        "page_obj": page_obj,
+        "q": q,
+        "statut": statut,
+        "querystring": params.urlencode(),
+    })
+
+
+@admin_requis
+@require_POST
+def emprunt_retour(request, pk):
+    emprunt = get_object_or_404(Emprunt, pk=pk)
+    if emprunt.date_retour_reelle:
+        messages.info(request, "Ce retour est déjà enregistré.")
+    else:
+        emprunt.date_retour_reelle = timezone.localdate()
+        emprunt.save(update_fields=["date_retour_reelle"])
+        messages.success(request, f"Retour de « {emprunt.livre.titre} » enregistré.")
+    return redirect("emprunts_liste")

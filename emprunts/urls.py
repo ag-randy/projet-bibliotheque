@@ -22,4 +22,6 @@ urlpatterns = [
     path("livres/ajouter/", views.livre_creer, name="livre_creer"),
     path("livres/<int:pk>/modifier/", views.livre_modifier, name="livre_modifier"),
     path("livres/<int:pk>/supprimer/", views.livre_supprimer, name="livre_supprimer"),
+        path("gestion/emprunts/", views.emprunts_liste, name="emprunts_liste"),
+    path("gestion/emprunts/<int:pk>/retour/", views.emprunt_retour, name="emprunt_retour"),
 ]
