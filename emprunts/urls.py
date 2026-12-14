@@ -19,4 +19,7 @@ urlpatterns = [
     path("deconnexion/", auth_views.LogoutView.as_view(), name="logout"),
     path("livres/<int:pk>/emprunter/", views.emprunter, name="emprunter"),
     path("mes-emprunts/", views.mes_emprunts, name="mes_emprunts"),
+    path("livres/ajouter/", views.livre_creer, name="livre_creer"),
+    path("livres/<int:pk>/modifier/", views.livre_modifier, name="livre_modifier"),
+    path("livres/<int:pk>/supprimer/", views.livre_supprimer, name="livre_supprimer"),
 ]

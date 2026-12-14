@@ -1,0 +1,15 @@
+{% extends "emprunts/base.html" %}
+{% block title %}Supprimer {{ livre.titre }}{% endblock %}
+{% block content %}
+<div class="card shadow-sm border-danger mx-auto" style="max-width: 520px;">
+  <div class="card-body text-center">
+    <h1 class="h4">Confirmer la suppression</h1>
+    <p class="my-3">Supprimer <strong>{{ livre.titre }}</strong> ? Cette action est irréversible.</p>
+    <form method="post" class="d-flex justify-content-center gap-2">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Oui, supprimer</button>
+      <a href="{% url 'detail_livre' livre.pk %}" class="btn btn-outline-secondary">Annuler</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

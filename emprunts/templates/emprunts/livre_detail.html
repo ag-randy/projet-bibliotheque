@@ -13,6 +13,11 @@
     {% if livre.disponibles > 0 %}
       {% if user.is_authenticated %}
         <a href="{% url 'emprunter' livre.pk %}" class="btn btn-success">Emprunter</a>
+      {% endif %}
+      {% if user.is_staff %}
+      <a href="{% url 'livre_modifier' livre.pk %}" class="btn btn-outline-warning">Modifier</a>
+      <a href="{% url 'livre_supprimer' livre.pk %}" class="btn btn-outline-danger">Supprimer</a>
+      {% endif %}
       {% else %}
         <a href="{% url 'login' %}?next={% url 'emprunter' livre.pk %}" class="btn btn-success">Se connecter pour emprunter</a>
       {% endif %}

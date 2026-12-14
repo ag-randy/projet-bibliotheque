@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.db import transaction
 from django.utils import timezone
-from .models import Emprunt, ProfilEtudiant
+from .models import Emprunt, ProfilEtudiant, Livre
 from .models import ProfilEtudiant
 
 
@@ -63,3 +63,17 @@ class EmpruntForm(BootstrapMixin, forms.ModelForm):
             elif (fin - debut).days > 14:
                 self.add_error("date_retour_prevue", "Durée maximale : 14 jours.")
         return data
+
+
+class LivreForm(BootstrapMixin, forms.ModelForm):
+    class Meta:
+        model = Livre
+        fields = ["titre", "auteur", "isbn", "exemplaires"]
+
+    def clean_exemplaires(self):
+        n = self.cleaned_data["exemplaires"]
+        if self.instance.pk:
+            dehors = self.instance.emprunt_set.filter(date_retour_reelle__isnull=True).count()
+            if n < dehors:
+                raise forms.ValidationError(f"{dehors} exemplaire(s) sont actuellement empruntés.")
+        return n

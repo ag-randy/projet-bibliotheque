@@ -1,11 +1,12 @@
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Q, ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from .models import Livre, Emprunt
-from .forms import InscriptionForm, EmpruntForm
+from .forms import InscriptionForm, EmpruntForm, LivreForm
+from .permissions import admin_requis
 
 def liste_livres(request):
     q = request.GET.get("q", "").strip()
@@ -66,3 +67,43 @@ def mes_emprunts(request):
             .order_by("-date_retrait")
         )
     return render(request, "emprunts/mes_emprunts.html", {"emprunts": emprunts})
+
+@admin_requis
+def livre_creer(request):
+    if request.method == "POST":
+        form = LivreForm(request.POST)
+        if form.is_valid():
+            livre = form.save()
+            messages.success(request, f"« {livre.titre} » ajouté.")
+            return redirect("detail_livre", pk=livre.pk)
+    else:
+        form = LivreForm()
+    return render(request, "emprunts/livre_form.html", {"form": form, "titre_page": "Ajouter un livre"})
+
+
+@admin_requis
+def livre_modifier(request, pk):
+    livre = get_object_or_404(Livre, pk=pk)
+    if request.method == "POST":
+        form = LivreForm(request.POST, instance=livre)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Livre modifié.")
+            return redirect("detail_livre", pk=livre.pk)
+    else:
+        form = LivreForm(instance=livre)
+    return render(request, "emprunts/livre_form.html", {"form": form, "titre_page": "Modifier le livre"})
+
+
+@admin_requis
+def livre_supprimer(request, pk):
+    livre = get_object_or_404(Livre, pk=pk)
+    if request.method == "POST":
+        try:
+            livre.delete()
+        except ProtectedError:
+            messages.error(request, "Suppression impossible : ce livre a des emprunts.")
+            return redirect("detail_livre", pk=livre.pk)
+        messages.success(request, "Livre supprimé.")
+        return redirect("liste_livres")
+    return render(request, "emprunts/livre_confirmer_suppression.html", {"livre": livre})

@@ -1,0 +1,17 @@
+{% extends "emprunts/base.html" %}
+{% block title %}{{ titre_page }}{% endblock %}
+{% block content %}
+<div class="card shadow-sm mx-auto" style="max-width: 520px;">
+  <div class="card-body">
+    <h1 class="h4 mb-3">{{ titre_page }}</h1>
+    <form method="post">
+      {% csrf_token %}
+      {{ form }}
+      <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-success">Enregistrer</button>
+        <a href="{% url 'liste_livres' %}" class="btn btn-outline-secondary">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
