@@ -1,0 +1,9 @@
+{% extends "emprunts/base.html" %}
+{% block title %}Accès refusé{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="display-4">403</h1>
+  <p class="lead">Tu n'as pas le droit d'ouvrir cette page.</p>
+  <a href="{% url 'liste_livres' %}" class="btn btn-primary">Retour aux livres</a>
+</div>
+{% endblock %}
