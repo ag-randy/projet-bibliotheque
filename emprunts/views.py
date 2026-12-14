@@ -3,8 +3,9 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
 from django.contrib.auth import login
-from .models import Livre
-from .forms import InscriptionForm
+from django.contrib.auth.decorators import login_required
+from .models import Livre, Emprunt
+from .forms import InscriptionForm, EmpruntForm
 
 def liste_livres(request):
     q = request.GET.get("q", "").strip()
@@ -32,3 +33,36 @@ def inscription(request):
     else:
         form = InscriptionForm()
     return render(request, "emprunts/inscription.html", {"form": form})
+
+@login_required
+def emprunter(request, pk):
+    livre = get_object_or_404(Livre, pk=pk)
+    profil = getattr(request.user, "profiletudiant", None)
+    if profil is None:
+        messages.error(request, "Seuls les comptes étudiants peuvent emprunter.")
+        return redirect("detail_livre", pk=livre.pk)
+    if request.method == "POST":
+        form = EmpruntForm(request.POST, livre=livre)
+        if form.is_valid():
+            emprunt = form.save(commit=False)
+            emprunt.etudiant = profil
+            emprunt.livre = livre
+            emprunt.save()
+            messages.success(request, f"« {livre.titre} » est réservé à ton nom.")
+            return redirect("mes_emprunts")
+    else:
+        form = EmpruntForm(livre=livre)
+    return render(request, "emprunts/emprunt_form.html", {"form": form, "livre": livre})
+
+
+@login_required
+def mes_emprunts(request):
+    profil = getattr(request.user, "profiletudiant", None)
+    emprunts = []
+    if profil is not None:
+        emprunts = (
+            Emprunt.objects.filter(etudiant=profil)
+            .select_related("livre")
+            .order_by("-date_retrait")
+        )
+    return render(request, "emprunts/mes_emprunts.html", {"emprunts": emprunts})

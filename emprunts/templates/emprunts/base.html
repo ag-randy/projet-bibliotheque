@@ -12,8 +12,9 @@
     <div class="container">
       <a class="navbar-brand" href="{% url 'liste_livres' %}">Bibliothèque de la faculté</a>
       <div class="d-flex align-items-center gap-2">
-        {% if user.is_authenticated %}
+                {% if user.is_authenticated %}
           <span class="text-white">{{ user.username }}</span>
+          <a class="btn btn-sm btn-outline-light" href="{% url 'mes_emprunts' %}">Mes emprunts</a>
           <form method="post" action="{% url 'logout' %}" class="d-inline">
             {% csrf_token %}
             <button type="submit" class="btn btn-sm btn-outline-light">Se déconnecter</button>

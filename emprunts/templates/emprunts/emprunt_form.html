@@ -1,0 +1,18 @@
+{% extends "emprunts/base.html" %}
+{% block title %}Emprunter {{ livre.titre }}{% endblock %}
+{% block content %}
+<div class="card shadow-sm mx-auto" style="max-width: 520px;">
+  <div class="card-body">
+    <h1 class="h4 mb-1">Emprunter</h1>
+    <p class="text-muted">{{ livre.titre }}, {{ livre.auteur }} : {{ livre.disponibles }} disponible{{ livre.disponibles|pluralize }}</p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form }}
+      <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-success">Confirmer</button>
+        <a href="{% url 'detail_livre' livre.pk %}" class="btn btn-outline-secondary">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

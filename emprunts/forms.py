@@ -1,7 +1,8 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.db import transaction
-
+from django.utils import timezone
+from .models import Emprunt, ProfilEtudiant
 from .models import ProfilEtudiant
 
 
@@ -34,3 +35,31 @@ class InscriptionForm(BootstrapMixin, UserCreationForm):
                 programme=self.cleaned_data["programme"],
             )
         return user
+
+class EmpruntForm(BootstrapMixin, forms.ModelForm):
+    class Meta:
+        model = Emprunt
+        fields = ["date_retrait", "date_retour_prevue"]
+        widgets = {
+            "date_retrait": forms.DateInput(attrs={"type": "date"}),
+            "date_retour_prevue": forms.DateInput(attrs={"type": "date"}),
+        }
+
+    def __init__(self, *args, livre, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.livre = livre
+
+    def clean(self):
+        data = super().clean()
+        debut = data.get("date_retrait")
+        fin = data.get("date_retour_prevue")
+        if self.livre.disponibles() <= 0:
+            raise forms.ValidationError("Aucun exemplaire disponible.")
+        if debut and debut < timezone.localdate():
+            self.add_error("date_retrait", "La date de retrait ne peut pas être dans le passé.")
+        if debut and fin:
+            if fin < debut:
+                self.add_error("date_retour_prevue", "Le retour doit suivre le retrait.")
+            elif (fin - debut).days > 14:
+                self.add_error("date_retour_prevue", "Durée maximale : 14 jours.")
+        return data

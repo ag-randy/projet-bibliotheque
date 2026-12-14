@@ -1,0 +1,28 @@
+{% extends "emprunts/base.html" %}
+{% block title %}Mes emprunts{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Mes emprunts</h1>
+<div class="card shadow-sm table-responsive">
+  <table class="table align-middle mb-0">
+    <thead class="table-light">
+      <tr><th>Livre</th><th>Retrait</th><th>Retour prévu</th><th>État</th></tr>
+    </thead>
+    <tbody>
+      {% for e in emprunts %}
+      <tr>
+        <td><a href="{% url 'detail_livre' e.livre.pk %}">{{ e.livre.titre }}</a></td>
+        <td>{{ e.date_retrait }}</td>
+        <td>{{ e.date_retour_prevue }}</td>
+        <td>
+          {% if e.date_retour_reelle %}<span class="badge text-bg-secondary">Rendu le {{ e.date_retour_reelle }}</span>
+          {% elif e.en_retard %}<span class="badge text-bg-danger">En retard</span>
+          {% else %}<span class="badge text-bg-primary">En cours</span>{% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" class="text-center text-muted py-4">Tu n'as aucun emprunt.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,5 +1,6 @@
-from django.db import models
 from django.contrib.auth.models import User
+from django.db import models
+from django.utils import timezone
 
 
 class Livre(models.Model):
@@ -37,3 +38,10 @@ class Emprunt(models.Model):
 
     def __str__(self):
         return f"{self.livre} → {self.etudiant}"
+
+    @property
+    def en_retard(self):
+        return (
+            self.date_retour_reelle is None
+            and self.date_retour_prevue < timezone.localdate()
+        )
