@@ -1,14 +1,17 @@
-from django.core.paginator import Paginator
-from django.db.models import Q, ProtectedError
-from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from .models import Livre, Emprunt
-from .forms import InscriptionForm, EmpruntForm, LivreForm
-from .permissions import admin_requis
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import ProtectedError, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+
+from .forms import EmpruntForm, InscriptionForm, LivreForm, ProfilEtudiantForm
+from .models import Emprunt, Livre, ProfilEtudiant
+from .permissions import admin_requis
 
 def liste_livres(request):
     q = request.GET.get("q", "").strip()
@@ -153,3 +156,102 @@ def emprunt_retour(request, pk):
         emprunt.save(update_fields=["date_retour_reelle"])
         messages.success(request, f"Retour de « {emprunt.livre.titre} » enregistré.")
     return redirect("emprunts_liste")
+
+@login_required
+def mon_compte(request):
+    profil = getattr(request.user, "profiletudiant", None)
+    if profil is None:
+        messages.error(request, "Ce compte n'a pas de fiche étudiant.")
+        return redirect("liste_livres")
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "demander":
+            profil.suppression_demandee = True
+            messages.success(request, "Ta demande a été envoyée à l'administration.")
+        elif action == "annuler":
+            profil.suppression_demandee = False
+            messages.info(request, "Ta demande de suppression est annulée.")
+        profil.save(update_fields=["suppression_demandee"])
+        return redirect("mon_compte")
+    return render(request, "emprunts/mon_compte.html", {"profil": profil})
+
+
+@admin_requis
+def etudiants_liste(request):
+    q = request.GET.get("q", "").strip()
+    filtre = request.GET.get("filtre", "")
+    etudiants = ProfilEtudiant.objects.select_related("user").order_by("nom", "prenom")
+    if q:
+        etudiants = etudiants.filter(
+            Q(nom__icontains=q)
+            | Q(prenom__icontains=q)
+            | Q(programme__icontains=q)
+            | Q(user__username__icontains=q)
+        )
+    if filtre == "suppression":
+        etudiants = etudiants.filter(suppression_demandee=True)
+    params = request.GET.copy()
+    params.pop("page", None)
+    page_obj = Paginator(etudiants, 10).get_page(request.GET.get("page"))
+    return render(request, "emprunts/etudiants_liste.html", {
+        "page_obj": page_obj,
+        "q": q,
+        "filtre": filtre,
+        "querystring": params.urlencode(),
+    })
+
+
+@admin_requis
+def etudiant_creer(request):
+    if request.method == "POST":
+        form = InscriptionForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Compte étudiant créé.")
+            return redirect("etudiants_liste")
+    else:
+        form = InscriptionForm()
+    return render(request, "emprunts/formulaire_simple.html", {
+        "form": form,
+        "titre_page": "Créer un compte étudiant",
+        "retour": reverse("etudiants_liste"),
+    })
+
+
+@admin_requis
+def etudiant_modifier(request, pk):
+    profil = get_object_or_404(ProfilEtudiant, pk=pk)
+    if request.method == "POST":
+        form = ProfilEtudiantForm(request.POST, instance=profil)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Fiche étudiant modifiée.")
+            return redirect("etudiants_liste")
+    else:
+        form = ProfilEtudiantForm(instance=profil)
+    return render(request, "emprunts/formulaire_simple.html", {
+        "form": form,
+        "titre_page": f"Modifier {profil}",
+        "retour": reverse("etudiants_liste"),
+    })
+
+
+@admin_requis
+def etudiant_supprimer(request, pk):
+    profil = get_object_or_404(ProfilEtudiant, pk=pk)
+    non_rendus = profil.emprunt_set.filter(date_retour_reelle__isnull=True).count()
+    if request.method == "POST":
+        if profil.user.is_staff:
+            messages.error(request, "Un compte administrateur ne se supprime pas ici.")
+        elif non_rendus:
+            messages.error(request, f"Suppression impossible : {non_rendus} livre(s) non rendu(s).")
+        else:
+            with transaction.atomic():
+                profil.emprunt_set.all().delete()
+                profil.user.delete()
+            messages.success(request, "Compte étudiant supprimé.")
+        return redirect("etudiants_liste")
+    return render(request, "emprunts/etudiant_confirmer_suppression.html", {
+        "profil": profil,
+        "non_rendus": non_rendus,
+    })

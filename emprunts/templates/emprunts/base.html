@@ -8,16 +8,18 @@
   <style>.errorlist { color: #dc3545; list-style: none; padding-left: 0; margin-bottom: .25rem; }</style>
 </head>
 <body class="bg-light">
-  <nav class="navbar navbar-dark bg-primary mb-4">
+    <nav class="navbar navbar-dark bg-primary mb-4">
     <div class="container">
       <a class="navbar-brand" href="{% url 'liste_livres' %}">Bibliothèque de la faculté</a>
-      <div class="d-flex align-items-center gap-2">
-                {% if user.is_authenticated %}
+      <div class="d-flex align-items-center flex-wrap gap-2">
+        {% if user.is_authenticated %}
           <span class="text-white">{{ user.username }}</span>
-                    {% if user.is_staff %}
+          {% if user.is_staff %}
             <a class="btn btn-sm btn-outline-light" href="{% url 'emprunts_liste' %}">Emprunts</a>
+            <a class="btn btn-sm btn-outline-light" href="{% url 'etudiants_liste' %}">Étudiants</a>
           {% else %}
             <a class="btn btn-sm btn-outline-light" href="{% url 'mes_emprunts' %}">Mes emprunts</a>
+            <a class="btn btn-sm btn-outline-light" href="{% url 'mon_compte' %}">Mon compte</a>
           {% endif %}
           <form method="post" action="{% url 'logout' %}" class="d-inline">
             {% csrf_token %}

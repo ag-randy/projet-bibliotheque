@@ -1,0 +1,27 @@
+{% extends "emprunts/base.html" %}
+{% block title %}Mon compte{% endblock %}
+{% block content %}
+<div class="card shadow-sm mx-auto" style="max-width: 520px;">
+  <div class="card-body">
+    <h1 class="h4 mb-3">Mon compte</h1>
+    <p class="mb-1"><strong>Nom :</strong> {{ profil.prenom }} {{ profil.nom }}</p>
+    <p class="mb-1"><strong>Programme :</strong> {{ profil.programme }}</p>
+    <p><strong>Identifiant :</strong> {{ profil.user.username }}</p>
+    <hr>
+    {% if profil.suppression_demandee %}
+      <div class="alert alert-warning">Ta demande de suppression attend la validation de l'administration.</div>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="annuler">
+        <button type="submit" class="btn btn-outline-secondary">Annuler ma demande</button>
+      </form>
+    {% else %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="demander">
+        <button type="submit" class="btn btn-outline-danger">Demander la suppression de mon compte</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

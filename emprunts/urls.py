@@ -24,4 +24,9 @@ urlpatterns = [
     path("livres/<int:pk>/supprimer/", views.livre_supprimer, name="livre_supprimer"),
         path("gestion/emprunts/", views.emprunts_liste, name="emprunts_liste"),
     path("gestion/emprunts/<int:pk>/retour/", views.emprunt_retour, name="emprunt_retour"),
+        path("compte/", views.mon_compte, name="mon_compte"),
+    path("gestion/etudiants/", views.etudiants_liste, name="etudiants_liste"),
+    path("gestion/etudiants/ajouter/", views.etudiant_creer, name="etudiant_creer"),
+    path("gestion/etudiants/<int:pk>/modifier/", views.etudiant_modifier, name="etudiant_modifier"),
+    path("gestion/etudiants/<int:pk>/supprimer/", views.etudiant_supprimer, name="etudiant_supprimer"),
 ]

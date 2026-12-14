@@ -77,3 +77,8 @@ class LivreForm(BootstrapMixin, forms.ModelForm):
             if n < dehors:
                 raise forms.ValidationError(f"{dehors} exemplaire(s) sont actuellement empruntés.")
         return n
+
+class ProfilEtudiantForm(BootstrapMixin, forms.ModelForm):
+    class Meta:
+        model = ProfilEtudiant
+        fields = ["nom", "prenom", "programme"]
