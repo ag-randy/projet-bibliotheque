@@ -34,9 +34,9 @@
   </nav>
   <main class="container">
     {% for e in alertes_retour %}
-      {% if e.date_retour_prevue < aujourdhui %}
+      {% if e.echeance == "retard" %}
         <div class="alert alert-danger">« {{ e.livre.titre }} » devait être rendu le {{ e.date_retour_prevue }}. Il est en retard.</div>
-      {% elif e.date_retour_prevue == aujourdhui %}
+      {% elif e.echeance == "aujourdhui" %}
         <div class="alert alert-warning">« {{ e.livre.titre }} » est à rendre <strong>aujourd'hui</strong>.</div>
       {% else %}
         <div class="alert alert-info">« {{ e.livre.titre }} » est à rendre <strong>demain</strong>.</div>

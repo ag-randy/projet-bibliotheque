@@ -184,3 +184,60 @@ class ControleAccesTests(TestCase):
         reponse = self.client.get(reverse("livre_creer"))
         self.assertEqual(reponse.status_code, 302)
         self.assertIn(reverse("login"), reponse.url)
+
+class EcheanceTests(TestCase):
+    def setUp(self):
+        self.livre = Livre.objects.create(
+            titre="L", auteur="A", isbn="9780000000005", exemplaires=1
+        )
+        _, self.etu = creer_etudiant("etu")
+        self.aujourdhui = timezone.localdate()
+
+    def emprunt_avec_retour_dans(self, jours):
+        return Emprunt(
+            etudiant=self.etu,
+            livre=self.livre,
+            date_retrait=self.aujourdhui - timedelta(days=5),
+            date_retour_prevue=self.aujourdhui + timedelta(days=jours),
+        )
+
+    def test_retour_prevu_hier_est_en_retard(self):
+        self.assertEqual(self.emprunt_avec_retour_dans(-1).echeance, "retard")
+
+    def test_retour_prevu_aujourd_hui(self):
+        self.assertEqual(self.emprunt_avec_retour_dans(0).echeance, "aujourdhui")
+
+    def test_retour_prevu_demain(self):
+        self.assertEqual(self.emprunt_avec_retour_dans(1).echeance, "demain")
+
+    def test_retour_prevu_dans_une_semaine(self):
+        self.assertEqual(self.emprunt_avec_retour_dans(7).echeance, "en_cours")
+
+    def test_un_emprunt_rendu_n_est_jamais_en_retard(self):
+        emprunt = self.emprunt_avec_retour_dans(-10)
+        emprunt.date_retour_reelle = self.aujourdhui
+        self.assertEqual(emprunt.echeance, "rendu")
+
+class PageDetailTests(TestCase):
+    def setUp(self):
+        self.livre = Livre.objects.create(
+            titre="L", auteur="A", isbn="9780000000006", exemplaires=1
+        )
+        self.url = reverse("detail_livre", args=[self.livre.pk])
+
+    def test_visiteur_voit_la_page(self):
+        self.assertContains(self.client.get(self.url), "Se connecter pour emprunter")
+
+    def test_etudiant_voit_le_bouton_emprunter(self):
+        user, _ = creer_etudiant("etu")
+        self.client.force_login(user)
+        self.assertContains(self.client.get(self.url), "Emprunter")
+
+    def test_admin_voit_modifier_meme_sans_exemplaire(self):
+        _, etudiant = creer_etudiant("emprunteur")
+        creer_emprunt(etudiant, self.livre)
+        admin = User.objects.create_user("adm", password=MDP, is_staff=True)
+        self.client.force_login(admin)
+        reponse = self.client.get(self.url)
+        self.assertContains(reponse, "Aucun exemplaire disponible")
+        self.assertContains(reponse, "Modifier")

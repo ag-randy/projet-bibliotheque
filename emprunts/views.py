@@ -20,7 +20,7 @@ def liste_livres(request):
         livres = livres.filter(
             Q(titre__icontains=q) | Q(auteur__icontains=q) | Q(isbn__icontains=q)
         )
-    page_obj = Paginator(livres, 6).get_page(request.GET.get("page"))
+    page_obj = Paginator(livres, 20).get_page(request.GET.get("page"))
     return render(request, "emprunts/livre_list.html", {"page_obj": page_obj, "q": q})
 
 

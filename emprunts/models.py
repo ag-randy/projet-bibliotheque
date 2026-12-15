@@ -40,8 +40,19 @@ class Emprunt(models.Model):
         return f"{self.livre} → {self.etudiant}"
 
     @property
+    def echeance(self):
+        """Situation de l'emprunt : rendu, retard, aujourdhui, demain ou en_cours."""
+        if self.date_retour_reelle is not None:
+            return "rendu"
+        jours = (self.date_retour_prevue - timezone.localdate()).days
+        if jours < 0:
+            return "retard"
+        if jours == 0:
+            return "aujourdhui"
+        if jours == 1:
+            return "demain"
+        return "en_cours"
+
+    @property
     def en_retard(self):
-        return (
-            self.date_retour_reelle is None
-            and self.date_retour_prevue < timezone.localdate()
-        )
+        return self.echeance == "retard"
