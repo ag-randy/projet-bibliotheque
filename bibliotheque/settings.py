@@ -140,3 +140,6 @@ MESSAGE_TAGS = {messages_constants.ERROR: "danger"}
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "liste_livres"
 LOGOUT_REDIRECT_URL = "liste_livres"
+
+SESSION_COOKIE_AGE = 600
+SESSION_SAVE_EVERY_REQUEST = True 

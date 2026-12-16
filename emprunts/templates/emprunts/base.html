@@ -21,9 +21,9 @@
             <a class="btn btn-sm btn-outline-light" href="{% url 'mes_emprunts' %}">Mes emprunts</a>
             <a class="btn btn-sm btn-outline-light" href="{% url 'mon_compte' %}">Mon compte</a>
           {% endif %}
-          <form method="post" action="{% url 'logout' %}" class="d-inline">
+          <form method="post" action="{% url 'logout' %}" onsubmit="return confirm('Se déconnecter ?');">
             {% csrf_token %}
-            <button type="submit" class="btn btn-sm btn-outline-light">Se déconnecter</button>
+            <button type="submit" class="btn btn-outline-light btn-sm">Déconnexion</button>
           </form>
         {% else %}
           <a class="btn btn-sm btn-outline-light" href="{% url 'login' %}">Se connecter</a>
