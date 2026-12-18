@@ -5,7 +5,7 @@ Application Django de gestion des emprunts d'une bibliothèque universitaire : l
 stock, les comptes et les retours. Projet final du cours Développement d'applications
 Web 2 (Université Quisqueya).
 
-- **Application déployée :** PythonAnywhere
+- **Application déployée :** https://rxndy.pythonanywhere.com (PythonAnywhere)
 - **Comptes de démonstration :** voir le document de remise
 
 ## Fonctionnalités
@@ -114,6 +114,7 @@ Voir `TESTS.md` pour la stratégie.
   `W008` (redirection HTTPS faite par l'hébergeur), `W005` et `W021` (options HSTS pour
   sous-domaines et liste de préchargement, réservées à un domaine dont on est propriétaire,
   ce qui n'est pas le cas d'un sous-domaine `pythonanywhere.com`).
+- Les sessions expirent après 10 minutes d'inactivité.
 
 ## Choix de conception
 
