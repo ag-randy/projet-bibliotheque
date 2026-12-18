@@ -107,11 +107,13 @@ Voir `TESTS.md` pour la stratégie.
 - Contrôle d'accès dans les vues (pas seulement dans l'affichage) : un étudiant qui tape
   une URL d'administration reçoit une page 403.
 - Pages 403, 404 et 500 personnalisées ; `DEBUG` désactivé en production.
-- Le HTTPS est imposé par l'hébergeur (option « Force HTTPS » de PythonAnywhere), donc
-  `SECURE_SSL_REDIRECT` n'est pas activé dans Django. Cookies de session et CSRF en
-  « secure » ; HSTS d'une heure.
-- `check --deploy` : seul l'avertissement sur la redirection HTTPS reste, expliqué
-  ci-dessus. L'erreur `mail.E001` est désactivée car l'application n'envoie pas d'e-mail.
+- Le HTTPS est imposé par l'hébergeur (option « Force HTTPS » de PythonAnywhere).
+  Cookies de session et CSRF en « secure » ; HSTS d'une heure.
+- `python manage.py check --deploy` : l'erreur `mail.E001` est désactivée car l'application
+  n'envoie aucun e-mail. Restent trois avertissements volontairement ignorés :
+  `W008` (redirection HTTPS faite par l'hébergeur), `W005` et `W021` (options HSTS pour
+  sous-domaines et liste de préchargement, réservées à un domaine dont on est propriétaire,
+  ce qui n'est pas le cas d'un sous-domaine `pythonanywhere.com`).
 
 ## Choix de conception
 
